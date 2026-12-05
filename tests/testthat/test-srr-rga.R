@@ -996,6 +996,25 @@ test_that("MLE parameter recovery (n=10 wide-interval NHPP simulation)", {
   )
 })
 
+test_that("MLE finds the grouped-likelihood maximum at any time scale", {
+  # The old optimizer failed with "non-finite finite-difference value" once
+  # N / T fell below about 1e-3, and stalled at beta = 1 just above that.
+  t_cum <- c(100, 200, 300, 400, 500)
+  failures <- c(3, 2, 2, 1, 1)
+  # Profile log-likelihood maximized independently, in units of T
+  u <- t_cum / max(t_cum)
+  up <- c(0, u[-length(u)])
+  profile <- function(b) sum(failures * log(u^b - up^b))
+  beta_ref <- stats::optimize(profile, c(0.01, 10), maximum = TRUE, tol = 1e-10)$maximum
+
+  for (k in c(1, 100, 1e6)) {
+    fit <- rga(t_cum * k, failures, times_type = "cumulative_failure_times", method = "MLE")
+    expect_equal(unname(fit$betas), beta_ref, tolerance = 1e-6)
+    expect_equal(unname(fit$lambdas), sum(failures) / max(t_cum * k)^beta_ref, tolerance = 1e-5)
+    expect_true(is.finite(fit$betas_se) && fit$betas_se > 0)
+  }
+})
+
 test_that("predict_rga with MLE: finite, positive, monotone", {
   times <- c(100, 200, 300, 400, 500)
   failures <- c(1, 2, 1, 3, 2)

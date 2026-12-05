@@ -1,68 +1,3 @@
-# Internal MLE helper for Crow-AMSAA (NHPP power-law) grouped-data likelihood.
-# Arguments:
-#   cum_time   : numeric vector of cumulative times (cumsum of interval times)
-#   failures   : numeric vector of failure counts per interval
-#   conf_level : numeric scalar in (0,1)
-# Returns a named list of estimates, standard errors, fitted values, CIs,
-# residuals, and information criteria.
-.fit_mle_crow <- function(cum_time, failures, conf_level) {
-  N <- sum(failures)
-  T_max <- max(cum_time)
-  n_obs <- length(failures)
-  t_prev <- c(0, cum_time[-n_obs])
-
-  neg_loglik <- function(par) {
-    beta <- par[1]
-    lambda <- par[2]
-    if (beta <= 0 || lambda <= 0) {
-      return(Inf)
-    }
-    delta_t <- cum_time^beta - t_prev^beta
-    if (any(delta_t <= 0)) {
-      return(Inf)
-    }
-    ll <- N * log(lambda) + sum(failures * log(delta_t)) - lambda * T_max^beta
-    -ll
-  }
-
-  opt <- stats::optim(
-    par = c(1, N / T_max),
-    fn = neg_loglik,
-    method = "L-BFGS-B",
-    lower = c(1e-6, 1e-10),
-    hessian = TRUE
-  )
-
-  beta_hat <- opt$par[1]
-  lambda_hat <- opt$par[2]
-  loglik <- -opt$value
-
-  vcov_mat <- tryCatch(solve(opt$hessian), error = function(e) matrix(NA_real_, 2, 2))
-  beta_se <- if (!anyNA(vcov_mat)) sqrt(max(vcov_mat[1, 1], 0)) else NA_real_
-
-  fitted_values <- lambda_hat * cum_time^beta_hat
-
-  z_val <- stats::qnorm(1 - (1 - conf_level) / 2)
-  log_fit <- log(fitted_values)
-  grad_mat <- cbind(log(cum_time), 1 / lambda_hat)
-  var_lf <- rowSums((grad_mat %*% vcov_mat) * grad_mat)
-  hw <- z_val * sqrt(pmax(var_lf, 0))
-
-  list(
-    beta          = beta_hat,
-    lambda        = lambda_hat,
-    betas_se      = beta_se,
-    vcov          = vcov_mat,
-    fitted_values = fitted_values,
-    lower_bounds  = exp(log_fit - hw),
-    upper_bounds  = exp(log_fit + hw),
-    loglik        = loglik,
-    residuals     = cumsum(failures) - fitted_values,
-    aic           = -2 * loglik + 4,
-    bic           = -2 * loglik + 2 * log(n_obs)
-  )
-}
-
 .compute_rga_cum_times <- function(times, times_type) {
   if (identical(times_type, "failure_times")) {
     return(cumsum(times))
@@ -337,7 +272,7 @@ rga <- function(times, failures, times_type = c("failure_times", "cumulative_fai
 
   # MLE early return
   if (method == "MLE") {
-    mle <- .fit_mle_crow(cum_time, failures, conf_level)
+    mle <- .power_law_mle(cum_time, failures, conf_level, likelihood = "grouped")
     result <- list(
       times         = times,
       cum_times     = cum_time,
@@ -356,7 +291,7 @@ rga <- function(times, failures, times_type = c("failure_times", "cumulative_fai
       upper_bounds  = mle$upper_bounds,
       growth_rate   = 1 - mle$beta,
       betas         = mle$beta,
-      betas_se      = mle$betas_se,
+      betas_se      = mle$beta_se,
       lambdas       = mle$lambda,
       method        = "MLE",
       vcov          = mle$vcov

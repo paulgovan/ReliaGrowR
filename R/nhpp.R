@@ -1,64 +1,3 @@
-# Internal MLE helper for Power Law NHPP.
-# Fits N(t) = lambda * t^beta using maximum likelihood.
-# Arguments:
-#   cum_time   : numeric vector of cumulative event times
-#   events     : numeric vector of event counts per time
-#   conf_level : numeric scalar in (0,1)
-# Returns a named list of estimates, SEs, fitted values, CIs, and GOF stats.
-.fit_mle_power <- function(cum_time, events, conf_level) {
-  N <- sum(events)
-  T_max <- max(cum_time)
-  n_obs <- length(events)
-  t_prev <- c(0, cum_time[-n_obs])
-
-  neg_loglik <- function(par) {
-    beta <- par[1]
-    lambda <- par[2]
-    if (beta <= 0 || lambda <= 0) return(Inf)
-    delta_t <- cum_time^beta - t_prev^beta
-    if (any(delta_t <= 0)) return(Inf)
-    ll <- N * log(lambda) + sum(events * log(delta_t)) - lambda * T_max^beta
-    -ll
-  }
-
-  opt <- stats::optim(
-    par = c(1, N / T_max),
-    fn = neg_loglik,
-    method = "L-BFGS-B",
-    lower = c(1e-6, 1e-10),
-    hessian = TRUE
-  )
-
-  beta_hat <- opt$par[1]
-  lambda_hat <- opt$par[2]
-  loglik <- -opt$value
-
-  vcov_mat <- tryCatch(solve(opt$hessian), error = function(e) matrix(NA_real_, 2, 2))
-  beta_se <- if (!anyNA(vcov_mat)) sqrt(max(vcov_mat[1, 1], 0)) else NA_real_
-
-  fitted_values <- lambda_hat * cum_time^beta_hat
-
-  z_val <- stats::qnorm(1 - (1 - conf_level) / 2)
-  log_fit <- log(fitted_values)
-  grad_mat <- cbind(log(cum_time), 1 / lambda_hat)
-  var_lf <- rowSums((grad_mat %*% vcov_mat) * grad_mat)
-  hw <- z_val * sqrt(pmax(var_lf, 0))
-
-  list(
-    beta          = beta_hat,
-    lambda        = lambda_hat,
-    beta_se       = beta_se,
-    vcov          = vcov_mat,
-    fitted_values = fitted_values,
-    lower_bounds  = exp(log_fit - hw),
-    upper_bounds  = exp(log_fit + hw),
-    loglik        = loglik,
-    residuals     = cumsum(events) - fitted_values,
-    aic           = -2 * loglik + 4,
-    bic           = -2 * loglik + 2 * log(n_obs)
-  )
-}
-
 # Internal MLE helper for Log-Linear NHPP.
 # Fits intensity lambda(t) = exp(a + b*t), cumulative Lambda(t) = (exp(a)/b)(exp(bt) - 1).
 # For grouped data with event counts at cumulative times.
@@ -226,6 +165,17 @@
 #' \eqn{\beta > 1} indicates a deteriorating system (increasing event rate),
 #' \eqn{\beta < 1} an improving system, and \eqn{\beta = 1} a constant rate
 #' (HPP).
+#'
+#' With \code{method = "MLE"}, the Power Law is fit by maximum likelihood in
+#' one of two ways. If every value of \code{event} is 1 (including the default
+#' \code{event = NULL}), each time is taken as an exact failure time, with
+#' observation ending at the last failure, and
+#' \eqn{\hat\beta = N / \sum_i \log(T / t_i)}{beta = N / sum(log(T / t_i))},
+#' \eqn{\hat\lambda = N / T^{\hat\beta}}{lambda = N / T^beta}, where \eqn{T}
+#' is the last time and \eqn{N} the number of failures. Otherwise,
+#' \code{event[i]} is taken as the number of failures in the interval ending at
+#' \code{time[i]}, and the grouped-data likelihood is maximized. The grouped
+#' likelihood is also used when \code{time} is an \code{mcf} object.
 #'
 #' The **Log-Linear NHPP** models the intensity as
 #' \eqn{\lambda(t) = \exp(a + bt)}{lambda(t) = exp(a + b*t)} with cumulative
@@ -398,7 +348,10 @@ nhpp <- function(time, event = NULL, data = NULL,
   log_cum_events <- log(cum_events)  # cum_events = mcf_vals when mcf_input is TRUE
 
   if (method == "MLE") {
-    mle <- .fit_mle_power(time, event, conf_level)
+    # Single events at each time are exact failure times; anything else is
+    # treated as counts per interval ending at each time.
+    likelihood <- if (!mcf_input && all(event == 1)) "exact" else "grouped"
+    mle <- .power_law_mle(time, event, conf_level, likelihood = likelihood)
     if (mcf_input) {
       mle$fitted_values <- mle$fitted_values / n_sys
       mle$lower_bounds  <- mle$lower_bounds  / n_sys
