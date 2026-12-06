@@ -70,6 +70,17 @@ The \strong{Power Law NHPP} models the cumulative number of events as
 \eqn{\beta < 1} an improving system, and \eqn{\beta = 1} a constant rate
 (HPP).
 
+With \code{method = "MLE"}, the Power Law is fit by maximum likelihood in
+one of two ways. If every value of \code{event} is 1 (including the default
+\code{event = NULL}), each time is taken as an exact failure time, with
+observation ending at the last failure, and
+\eqn{\hat\beta = N / \sum_i \log(T / t_i)}{beta = N / sum(log(T / t_i))},
+\eqn{\hat\lambda = N / T^{\hat\beta}}{lambda = N / T^beta}, where \eqn{T}
+is the last time and \eqn{N} the number of failures. Otherwise,
+\code{event[i]} is taken as the number of failures in the interval ending at
+\code{time[i]}, and the grouped-data likelihood is maximized. The grouped
+likelihood is also used when \code{time} is an \code{mcf} object.
+
 The \strong{Log-Linear NHPP} models the intensity as
 \eqn{\lambda(t) = \exp(a + bt)}{lambda(t) = exp(a + b*t)} with cumulative
 function \eqn{\Lambda(t) = \frac{e^a}{b}(e^{bt} - 1)}{Lambda(t) = (exp(a)/b)(exp(bt) - 1)}.

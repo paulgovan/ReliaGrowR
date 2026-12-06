@@ -204,6 +204,101 @@ test_that("Power Law MLE has valid GOF statistics", {
   expect_true(is.finite(result$BIC))
 })
 
+# --- Power Law MLE: exact failure times and optimizer regressions ---
+
+test_that("Power Law MLE uses the closed form for exact failure times", {
+  # Pooled pump failure times; the old optimizer returned beta = 1 exactly here
+  time <- c(310, 420, 580, 850, 1050, 1620, 1890)
+  n <- length(time)
+  beta_cf <- n / sum(log(max(time) / time))
+  result <- nhpp(time)
+
+  expect_equal(result$params$beta, beta_cf, tolerance = 1e-10)
+  expect_equal(result$params$lambda, n / max(time)^beta_cf, tolerance = 1e-10)
+  expect_equal(result$params_se$beta_se, beta_cf / sqrt(n), tolerance = 1e-10)
+  expect_false(isTRUE(all.equal(result$params$beta, 1)))
+  # event = rep(1, n) is the same as event = NULL
+  expect_equal(nhpp(time, rep(1, n))$params, result$params)
+})
+
+test_that("Power Law MLE estimates do not depend on the time scale", {
+  # MTBF far above 1000 time units used to make optim fail
+  time <- c(310, 420, 580, 850, 1050, 1620, 1890)
+  event <- c(2, 1, 3, 1, 2, 2, 1)
+  for (ev in list(rep(1, 7), event)) {
+    base <- nhpp(time, ev)
+    for (k in c(1e-3, 1e3, 1e6)) {
+      scaled <- nhpp(time * k, ev)
+      expect_equal(scaled$params$beta, base$params$beta, tolerance = 1e-6)
+      expect_equal(scaled$params$lambda * k^scaled$params$beta,
+                   base$params$lambda, tolerance = 1e-6)
+      expect_equal(scaled$params_se$beta_se, base$params_se$beta_se, tolerance = 1e-6)
+    }
+  }
+})
+
+test_that("Power Law MLE for counts matches rga() grouped MLE", {
+  time <- c(200, 400, 600, 800, 1000)
+  event <- c(3, 5, 4, 7, 6)
+  fit_nhpp <- nhpp(time, event)
+  fit_rga <- rga(time, event, times_type = "cumulative_failure_times", method = "MLE")
+
+  expect_equal(fit_nhpp$params$beta, unname(fit_rga$betas), tolerance = 1e-8)
+  expect_equal(fit_nhpp$params$lambda, unname(fit_rga$lambdas), tolerance = 1e-8)
+})
+
+test_that("Power Law MLE covariance matches a numerical Hessian", {
+  nll <- function(p, t, k) {
+    tp <- c(0, t[-length(t)])
+    -(sum(k) * log(p[2]) + sum(k * log(t^p[1] - tp^p[1])) - p[2] * max(t)^p[1])
+  }
+  time <- c(200, 400, 600, 800, 1000)
+  event <- c(3, 5, 4, 7, 6)
+  # Central-difference Hessian with steps relative to each parameter
+  num_hess <- function(f, x, rel = 1e-4) {
+    h <- rel * abs(x)
+    H <- matrix(0, 2, 2)
+    for (i in 1:2) for (j in 1:2) {
+      ei <- replace(c(0, 0), i, h[i])
+      ej <- replace(c(0, 0), j, h[j])
+      H[i, j] <- (f(x + ei + ej) - f(x + ei - ej) - f(x - ei + ej) + f(x - ei - ej)) /
+        (4 * h[i] * h[j])
+    }
+    H
+  }
+  fit <- nhpp(time, event)
+  p <- c(fit$params$beta, fit$params$lambda)
+  h <- num_hess(function(x) nll(x, time, event), p)
+  expect_equal(fit$vcov, solve(h), tolerance = 1e-5, ignore_attr = TRUE)
+  expect_equal(fit$logLik, -nll(p, time, event), tolerance = 1e-10)
+})
+
+test_that("Power Law MLE recovers beta from simulated exact failure times", {
+  #' @srrstats {G5.6} Parameter recovery test for the exact-time MLE
+  skip_on_cran()
+  set.seed(123)
+  for (beta_true in c(0.5, 1, 2)) {
+    for (lambda_true in c(1e-1, 1e-6)) {
+      # Power law process: Lambda(t) = lambda * t^beta, so t = (u / lambda)^(1 / beta)
+      u <- cumsum(stats::rexp(500))
+      time <- (u / lambda_true)^(1 / beta_true)
+      fit <- nhpp(time)
+      expect_true(abs(fit$params$beta - beta_true) < 0.15 * beta_true,
+                  info = paste("beta", beta_true, "lambda", lambda_true,
+                               "estimate", fit$params$beta))
+    }
+  }
+})
+
+test_that("Power Law MLE errors when there is too little data", {
+  expect_error(nhpp(100),
+               "At least two distinct event times are needed to fit the Power Law by maximum likelihood.",
+               fixed = TRUE)
+  expect_error(nhpp(100, 3),
+               "At least two intervals are needed to fit the Power Law by maximum likelihood.",
+               fixed = TRUE)
+})
+
 # --- Power Law LS correctness ---
 
 test_that("Power Law LS returns valid nhpp object", {
