@@ -30,7 +30,7 @@ Once configured, an AI assistant can:
 
 Install the required packages:
 
-```r
+```{r eval=FALSE}
 install.packages("mcptools")   # MCP server framework
 install.packages("ellmer")     # Tool definition helpers (already in ReliaGrowR Suggests)
 ```
@@ -39,14 +39,14 @@ install.packages("ellmer")     # Tool definition helpers (already in ReliaGrowR 
 
 The server is started with a single call:
 
-```r
+```{r eval=FALSE}
 ReliaGrowR::rga_mcp_server()
 ```
 
 By default this uses stdio transport (suitable for Claude Code and Claude
 Desktop). To use HTTP transport instead:
 
-```r
+```{r eval=FALSE}
 ReliaGrowR::rga_mcp_server(type = "http", port = 8080)
 ```
 
@@ -54,7 +54,7 @@ ReliaGrowR::rga_mcp_server(type = "http", port = 8080)
 
 Add the server to Claude Code from your terminal:
 
-```bash
+```{bash eval=FALSE}
 claude mcp add -s user reliagrowR -- Rscript -e "ReliaGrowR::rga_mcp_server()"
 ```
 
@@ -66,7 +66,7 @@ available in every project.
 Add the following block to `claude_desktop_config.json`
 (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
 
-```json
+```{r eval=FALSE}
 {
   "mcpServers": {
     "reliagrowR": {
