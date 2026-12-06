@@ -84,7 +84,7 @@ print(fc)
 #> NHPP Forecast (Power Law) 
 #> -------------------------- 
 #>  Time Cum.Events Lower (95%) Upper (95%)
-#>  1500       40.9        26.9        62.1
-#>  2000       57.8        36.9        90.5
+#>  1500       42.5        27.1        66.8
+#>  2000       61.9        35.8       107.2
 plot(fc, main = "NHPP Forecast", xlab = "Time", ylab = "Cumulative Events")
 ```

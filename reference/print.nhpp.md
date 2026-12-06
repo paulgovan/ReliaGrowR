@@ -53,11 +53,11 @@ print(result)
 #> Number of observations: 5
 #> 
 #> Parameters:
-#>   Beta: 1.2014 (SE = 0.1181)
-#>   Lambda: 0.0063
+#>   Beta: 1.3088 (SE = 0.2826)
+#>   Lambda: 0.0030
 #> 
 #> Goodness of Fit:
-#>   Log-likelihood: 15.87
-#>   AIC: -27.75
-#>   BIC: -28.53
+#>   Log-likelihood: 15.95
+#>   AIC: -27.90
+#>   BIC: -28.68
 ```

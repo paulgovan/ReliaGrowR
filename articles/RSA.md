@@ -371,8 +371,8 @@ print(fc)
 #> -------------------------- 
 #>  Time Cum.Events Lower (95%) Upper (95%)
 #>   800        5.0         2.9         8.7
-#>  1000        6.4         3.6        11.4
-#>  1500       10.0         5.1        19.4
+#>  1000        6.5         3.6        11.7
+#>  1500       10.2         4.9        21.1
 ```
 
 Plot the observed MCF with the fitted model and forecast:

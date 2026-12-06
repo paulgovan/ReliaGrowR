@@ -1,6 +1,33 @@
 # Changelog
 
+## ReliaGrowR (development version)
+
+### Bug fixes
+
+- Fixed the Power Law maximum-likelihood fit in `nhpp(method = "MLE")`
+  (the default) and `rga(method = "MLE")`. The optimizer worked on a
+  badly scaled (beta, lambda) parameterization: when the failure rate
+  was around 1e-3 to 1e-2 per time unit, it returned its starting values
+  (beta = 1 exactly), and below that it failed with “non-finite
+  finite-difference value”. The fit now profiles out lambda and
+  optimizes over beta alone, so estimates no longer depend on the time
+  units. Standard errors and confidence bounds use the analytic observed
+  information. Results from both functions may differ from previous
+  versions.
+- [`nhpp()`](https://paulgovan.github.io/ReliaGrowR/reference/nhpp.md)
+  now fits exact failure times (every `event` equal to 1, including the
+  default `event = NULL`) with the exact-time likelihood, which has the
+  closed form beta = N / sum(log(T / t_i)). Previously it treated each
+  failure time as the end of an interval and used the grouped-data
+  likelihood, which discards the exact times. Event counts and `mcf`
+  objects still use the grouped likelihood.
+- `nhpp(method = "MLE")` now stops with an informative error when there
+  are too few times to estimate both parameters, instead of returning
+  beta = 1.
+
 ## ReliaGrowR 0.8
+
+CRAN release: 2026-11-18
 
 ### Breaking changes
 

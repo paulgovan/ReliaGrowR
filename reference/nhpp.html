@@ -35,7 +35,7 @@ automatic change point detection or user-specified breakpoints."><meta property=
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Non-Homogeneous Poisson Process Model for Repairable Systems.</h1>
-      <small class="dont-index">Source: <a href="https://github.com/paulgovan/ReliaGrowR/blob/v0.8/R/nhpp.R" class="external-link"><code>R/nhpp.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/paulgovan/ReliaGrowR/blob/main/R/nhpp.R" class="external-link"><code>R/nhpp.R</code></a></small>
       <div class="d-none name"><code>nhpp.Rd</code></div>
     </div>
 
@@ -165,6 +165,16 @@ optionally <code>event</code>.</p></dd>
 \(\beta &gt; 1\) indicates a deteriorating system (increasing event rate),
 \(\beta &lt; 1\) an improving system, and \(\beta = 1\) a constant rate
 (HPP).</p>
+<p>With <code>method = "MLE"</code>, the Power Law is fit by maximum likelihood in
+one of two ways. If every value of <code>event</code> is 1 (including the default
+<code>event = NULL</code>), each time is taken as an exact failure time, with
+observation ending at the last failure, and
+\(\hat\beta = N / \sum_i \log(T / t_i)\),
+\(\hat\lambda = N / T^{\hat\beta}\), where \(T\)
+is the last time and \(N\) the number of failures. Otherwise,
+<code>event[i]</code> is taken as the number of failures in the interval ending at
+<code>time[i]</code>, and the grouped-data likelihood is maximized. The grouped
+likelihood is also used when <code>time</code> is an <code>mcf</code> object.</p>
 <p>The <strong>Log-Linear NHPP</strong> models the intensity as
 \(\lambda(t) = \exp(a + bt)\) with cumulative
 function \(\Lambda(t) = \frac{e^a}{b}(e^{bt} - 1)\).</p>
@@ -199,13 +209,13 @@ function \(\Lambda(t) = \frac{e^a}{b}(e^{bt} - 1)\).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameters:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Beta: 1.2014 (SE = 0.1181)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lambda: 0.0063</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Beta: 1.3088 (SE = 0.2826)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Lambda: 0.0030</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Goodness of Fit:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood: 15.87</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   AIC: -27.75</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   BIC: -28.53</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood: 15.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   AIC: -27.90</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   BIC: -28.68</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span>, main <span class="op">=</span> <span class="st">"Power Law NHPP"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="nhpp-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

@@ -142,6 +142,16 @@ The **Power Law NHPP** models the cumulative number of events as \\N(t)
 deteriorating system (increasing event rate), \\\beta \< 1\\ an
 improving system, and \\\beta = 1\\ a constant rate (HPP).
 
+With `method = "MLE"`, the Power Law is fit by maximum likelihood in one
+of two ways. If every value of `event` is 1 (including the default
+`event = NULL`), each time is taken as an exact failure time, with
+observation ending at the last failure, and \\\hat\beta = N / \sum_i
+\log(T / t_i)\\, \\\hat\lambda = N / T^{\hat\beta}\\, where \\T\\ is the
+last time and \\N\\ the number of failures. Otherwise, `event[i]` is
+taken as the number of failures in the interval ending at `time[i]`, and
+the grouped-data likelihood is maximized. The grouped likelihood is also
+used when `time` is an `mcf` object.
+
 The **Log-Linear NHPP** models the intensity as \\\lambda(t) = \exp(a +
 bt)\\ with cumulative function \\\Lambda(t) = \frac{e^a}{b}(e^{bt} -
 1)\\.
@@ -176,13 +186,13 @@ print(result)
 #> Number of observations: 5
 #> 
 #> Parameters:
-#>   Beta: 1.2014 (SE = 0.1181)
-#>   Lambda: 0.0063
+#>   Beta: 1.3088 (SE = 0.2826)
+#>   Lambda: 0.0030
 #> 
 #> Goodness of Fit:
-#>   Log-likelihood: 15.87
-#>   AIC: -27.75
-#>   BIC: -28.53
+#>   Log-likelihood: 15.95
+#>   AIC: -27.90
+#>   BIC: -28.68
 plot(result, main = "Power Law NHPP")
 
 
