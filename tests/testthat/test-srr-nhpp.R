@@ -674,3 +674,37 @@ test_that("overlay_nhpp: models with different-length datasets render without er
   on.exit(dev.off())
   expect_silent(overlay_nhpp(list(m1, m2)))
 })
+
+# --- Coverage: print.nhpp piecewise branch ---
+
+test_that("print.nhpp shows breakpoints for piecewise model", {
+  time  <- c(100, 200, 300, 400, 500, 600, 700, 800, 900, 1000,
+             1100, 1200, 1300, 1400, 1500)
+  event <- c(1, 1, 2, 4, 4, 1, 1, 2, 1, 4, 1, 1, 3, 3, 4)
+  fit <- nhpp(time, event, breaks = c(500), method = "LS")
+  expect_output(print(fit), "Breakpoints")
+  expect_output(print(fit), "Betas")
+})
+
+# --- Coverage: plot.nhpp breakpoints + conf_bounds ---
+
+test_that("plot.nhpp piecewise renders breakpoint lines and legend", {
+  time  <- c(100, 200, 300, 400, 500, 600, 700, 800, 900, 1000,
+             1100, 1200, 1300, 1400, 1500)
+  event <- c(1, 1, 2, 4, 4, 1, 1, 2, 1, 4, 1, 1, 3, 3, 4)
+  fit <- nhpp(time, event, breaks = c(500), method = "LS")
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(plot(fit))
+  expect_silent(plot(fit, conf_bounds = FALSE))
+})
+
+# --- Coverage: predict_nhpp conf_level bounds ---
+
+test_that("predict_nhpp errors on conf_level = 0 and conf_level = 1", {
+  fit <- nhpp(c(200, 400, 600, 800, 1000), c(3, 5, 4, 7, 6))
+  expect_error(predict_nhpp(fit, time = c(2000), conf_level = 0),
+               "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
+  expect_error(predict_nhpp(fit, time = c(2000), conf_level = 1),
+               "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
+})

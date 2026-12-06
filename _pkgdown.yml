@@ -1,6 +1,83 @@
 url: https://paulgovan.github.io/ReliaGrowR/
 template:
   bootstrap: 5
+
+reference:
+  - title: "Crow-AMSAA (Power Law NHPP)"
+    desc: >
+      Reliability growth analysis using the Crow-AMSAA model (NHPP Power Law).
+      Supports least-squares and maximum-likelihood estimation.
+    contents:
+      - rga
+      - predict_rga
+      - overlay_rga
+      - print.rga
+      - plot.rga
+      - print.rga_predict
+      - plot.rga_predict
+
+  - title: "Piecewise NHPP"
+    desc: >
+      Non-homogeneous Poisson process with automatic change-point detection
+      via the segmented package.
+    contents:
+      - nhpp
+      - predict_nhpp
+      - overlay_nhpp
+      - print.nhpp
+      - plot.nhpp
+      - print.nhpp_predict
+      - plot.nhpp_predict
+
+  - title: "Duane Model"
+    desc: "Duane log-log regression with confidence intervals."
+    contents:
+      - duane
+      - predict_duane
+      - print.duane
+      - plot.duane
+      - print.duane_predict
+      - plot.duane_predict
+
+  - title: "Repairable Systems"
+    desc: >
+      Mean Cumulative Function (Nelson-Aalen estimator) and exposure-based
+      NHPP for multi-system repairable data.
+    contents:
+      - mcf
+      - print.mcf
+      - plot.mcf
+      - exposure
+      - print.exposure
+      - plot.exposure
+
+  - title: "Goodness of Fit"
+    desc: "Diagnostic plots and goodness-of-fit tests."
+    contents:
+      - gof
+      - gof.rga
+      - print.gof
+      - qqplot.rga
+      - ppplot.rga
+
+  - title: "Reliability Demonstration Testing"
+    desc: "Planning reliability demonstration tests."
+    contents:
+      - rdt
+      - print.rdt
+
+  - title: "Data Utilities"
+    desc: "Simulate failure data and convert between data formats."
+    contents:
+      - sim_failures
+      - weibull_to_rga
+      - testdata
+
+  - title: "AI Integration via MCP"
+    desc: "Model Context Protocol server for AI-assisted analysis."
+    contents:
+      - rga_mcp_server
+
 articles:
   - title: "Reliability Data Management"
     contents: data
