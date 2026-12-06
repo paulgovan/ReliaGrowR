@@ -27,10 +27,10 @@ test_that("rdt() input validation errors", {
     rdt(Inf, 100, 0.9, n = 10),
     "'target' must be a single finite numeric value."
   )
-  # expect_error(rdt(0, 100, 0.9, n = 10),
-  #              "'target' must be between 0 and 1 (exclusive).")
-  # expect_error(rdt(1, 100, 0.9, n = 10),
-  #              "'target' must be between 0 and 1 (exclusive).")
+  expect_error(rdt(0, 100, 0.9, n = 10),
+             "'target' must be between 0 and 1 (exclusive).", fixed = TRUE)
+  expect_error(rdt(1, 100, 0.9, n = 10),
+             "'target' must be between 0 and 1 (exclusive).", fixed = TRUE)
 
   # mission_time
   expect_error(
@@ -63,10 +63,10 @@ test_that("rdt() input validation errors", {
     rdt(0.9, 100, Inf, n = 10),
     "'conf_level' must be a single finite numeric value."
   )
-  # expect_error(rdt(0.9, 100, 0, n = 10),
-  #              "'conf_level' must be between 0 and 1 (exclusive).")
-  # expect_error(rdt(0.9, 100, 1, n = 10),
-  #              "'conf_level' must be between 0 and 1 (exclusive).")
+  expect_error(rdt(0.9, 100, 0, n = 10),
+             "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
+  expect_error(rdt(0.9, 100, 1, n = 10),
+             "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
 
   # beta
   expect_error(

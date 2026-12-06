@@ -186,3 +186,17 @@ test_that("weibull_to_rga() cumulative time is total time on test", {
   expect_equal(res2$Failures, c(1, 1))
   expect_equal(res2$CumulativeTime, c(30, 60))
 })
+
+test_that("weibull_to_rga errors when only interval_starts is provided", {
+  expect_error(
+    weibull_to_rga(c(100, 200), interval_starts = c(80, 150)),
+    "Both `interval_starts` and `interval_ends` must be provided together."
+  )
+})
+
+test_that("weibull_to_rga errors when only interval_ends is provided", {
+  expect_error(
+    weibull_to_rga(c(100, 200), interval_ends = c(110, 220)),
+    "Both `interval_starts` and `interval_ends` must be provided together."
+  )
+})

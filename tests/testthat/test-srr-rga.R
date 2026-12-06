@@ -1166,3 +1166,73 @@ test_that("overlay_rga: models with different-length datasets render without err
   on.exit(dev.off())
   expect_silent(overlay_rga(list(m1, m2)))
 })
+
+# --- Coverage: print.rga Piecewise NHPP branch ---
+
+test_that("print.rga shows breakpoints and piecewise params for Piecewise NHPP", {
+  times <- c(50, 50, 100, 100, 100, 100, 150, 150, 50, 100,
+             50, 100, 100, 50, 100)
+  failures <- c(1, 1, 2, 4, 4, 1, 1, 2, 1, 4, 1, 1, 3, 3, 4)
+  fit <- rga(times, failures, model_type = "Piecewise NHPP", breaks = c(500))
+  expect_output(print(fit), "Piecewise NHPP")
+  expect_output(print(fit), "Breakpoints")
+})
+
+# --- Coverage: plot.rga MLE cum_times branch ---
+
+test_that("plot.rga MLE renders without error", {
+  times <- c(100, 200, 300, 400, 500)
+  failures <- c(1, 2, 1, 3, 2)
+  fit <- rga(times, failures, method = "MLE")
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(plot(fit))
+})
+
+test_that("plot.rga MLE with conf_bounds = FALSE renders without error", {
+  times <- c(100, 200, 300, 400, 500)
+  failures <- c(1, 2, 1, 3, 2)
+  fit <- rga(times, failures, method = "MLE")
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(plot(fit, conf_bounds = FALSE))
+})
+
+# --- Coverage: plot.rga Piecewise NHPP breakpoints + legend ---
+
+test_that("plot.rga Piecewise NHPP renders breakpoint lines and legend", {
+  times <- c(50, 50, 100, 100, 100, 100, 150, 150, 50, 100,
+             50, 100, 100, 50, 100)
+  failures <- c(1, 1, 2, 4, 4, 1, 1, 2, 1, 4, 1, 1, 3, 3, 4)
+  fit <- rga(times, failures, model_type = "Piecewise NHPP", breaks = c(500))
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(plot(fit))
+  expect_silent(plot(fit, conf_bounds = FALSE))
+})
+
+# --- Coverage: overlay_rga MLE branch ---
+
+test_that("overlay_rga with MLE models renders without error", {
+  m1 <- rga(c(100, 200, 300, 400, 500), c(1, 2, 1, 3, 2), method = "MLE")
+  m2 <- rga(c(150, 300, 450, 600, 750), c(2, 1, 3, 2, 4), method = "MLE")
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(overlay_rga(list(m1, m2)))
+})
+
+# --- Coverage: predict_rga conf_level bounds ---
+
+test_that("predict_rga errors on conf_level = 0 and conf_level = 1", {
+  fit <- rga(c(100, 200, 300, 400, 500), c(1, 2, 1, 3, 2))
+  expect_error(predict_rga(fit, times = c(1000), conf_level = 0),
+               "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
+  expect_error(predict_rga(fit, times = c(1000), conf_level = 1),
+               "'conf_level' must be between 0 and 1 (exclusive).", fixed = TRUE)
+})
+
+test_that("predict_rga on MLE fit uses cum_times branch", {
+  fit <- rga(c(100, 200, 300, 400, 500), c(1, 2, 1, 3, 2), method = "MLE")
+  pred <- suppressWarnings(predict_rga(fit, times = c(100, 200)))
+  expect_s3_class(pred, "rga_predict")
+})
