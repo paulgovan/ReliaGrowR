@@ -59,7 +59,7 @@ Add the following block to `claude_desktop_config.json`
 (`~/Library/Application Support/Claude/claude_desktop_config.json` on
 macOS):
 
-``` json
+``` r
 {
   "mcpServers": {
     "reliagrowR": {

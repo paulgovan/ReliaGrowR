@@ -108,14 +108,14 @@ user-level settings so it is available in every project.</p>
 <p>Add the following block to <code>claude_desktop_config.json</code>
 (<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>
 on macOS):</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="dt">"mcpServers"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="dt">"reliagrowR"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>      <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"Rscript"</span><span class="fu">,</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>      <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"-e"</span><span class="ot">,</span> <span class="st">"ReliaGrowR::rga_mcp_server()"</span><span class="ot">]</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>{</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="st">"mcpServers"</span><span class="sc">:</span> {</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="st">"reliagrowR"</span><span class="sc">:</span> {</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>      <span class="st">"command"</span><span class="sc">:</span> <span class="st">"Rscript"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>      <span class="st">"args"</span><span class="sc">:</span> [<span class="st">"-e"</span>, <span class="st">"ReliaGrowR::rga_mcp_server()"</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    }</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  }</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>}</span></code></pre></div>
 <p>Restart Claude Desktop after saving.</p>
 </div>
 <div class="section level2">
